@@ -5,7 +5,7 @@
 --
 --  Ce que ce fichier pose :
 --    1. les formules (mêmes clés que la base du CRM) ;
---    2. 5 modules PROVISOIRES, titres tirés du plan de la page de Nathan ;
+--    2. les 16 vidéos de Nathan (dossier Drive du 16/12/2026), une par module ;
 --    3. une leçon par module, SANS vidéo : les vidéos de Nathan ne sont
 --       pas encore fournies. [À FOURNIR : vidéos et titres définitifs]
 --       Elles se déposent ensuite dans le back-office (onglet Contenu),
@@ -13,10 +13,10 @@
 --    4. les titres et résumés des 7 jours du parcours (l'outil « Régie ») ;
 --    5. la carte « accompagnement », éteinte.
 --
---  Répartition par formule, PROVISOIRE [À DÉCIDER par Martin] :
---         Mensuel Builder (mensuel)         modules 1 à 2
---         Annuel Starter  (annuel)          modules 1 à 4
---         Annuel Builder  (annuel_builder)  modules 1 à 5
+--  Répartition par formule (Martin, 16/12/2026) : 1 à 6 / 1 à 12 / 1 à 20.
+--         Mensuel Builder (mensuel)         modules 1 à 6
+--         Annuel Starter  (annuel)          modules 1 à 12
+--         Annuel Builder  (annuel_builder)  modules 1 à 20 (16 pour l'instant)
 --  Pour changer la répartition : modifier `dernier_module` ci-dessous et
 --  rejouer ce fichier. Pas de module d'intro ni de bonus pour l'instant.
 --
@@ -30,56 +30,63 @@
 -- ---------------------------------------------------------------------
 alter table public.plans add column if not exists dernier_module int;
 
--- dernier_module : 2 / 4 / 5, provisoire. [À DÉCIDER par Martin]
+-- Répartition décidée par Martin le 16/12/2026 : 1 à 6 / 1 à 12 / 1 à 20.
 insert into public.plans (code, label, rank, dernier_module) values
-  ('mensuel',        'Mensuel Builder', 1, 2),
-  ('annuel',         'Annuel Starter',  2, 4),
-  ('annuel_builder', 'Annuel Builder',  3, 5)
+  ('mensuel',        'Mensuel Builder', 1, 6),
+  ('annuel',         'Annuel Starter',  2, 12),
+  ('annuel_builder', 'Annuel Builder',  3, 20)
 on conflict (code) do update
   set label = excluded.label, rank = excluded.rank, dernier_module = excluded.dernier_module;
 
 -- ---------------------------------------------------------------------
--- 2 et 3. Les 5 modules provisoires et leur leçon (sans vidéo)
+-- 2 et 3. Les modules et leur vidéo (lecteur Google Drive)
 -- ---------------------------------------------------------------------
--- Sous chaque titre, ce que la page de Nathan annonce pour ce module :
---   1  réalisme, clone de toi, qualité cinéma, ton avatar IA
---   2  contenu court, vidéos pour les marques, YouTube sans te montrer,
---      tes propres films
---   3  images et graphismes IA
---   4  monétisation de tes créations
---   5  les mises à jour, au fil des nouveaux outils
--- `lien` : l'adresse de lecture de la vidéo quand elle sera fournie
--- (null = pas encore de vidéo). [À FOURNIR]
-drop table if exists _avi_modules;
-create temporary table _avi_modules (pos int primary key, titre text, lien text);
-insert into _avi_modules values
-  (1, 'Le meilleur de l’IA, entre tes mains', null),
-  (2, 'Faire exploser ton contenu IA',        null),
-  (3, 'Images & graphismes IA',               null),
-  (4, 'Transformer tes créations en argent',  null),
-  (5, 'Toujours à jour',                      null);
+-- Dossier Drive « Formation » de Nathan (id 14h6DUvvEMxIBOt5I6PbgTDfA1CLHFkQS,
+-- reçu le 16/12/2026, partagé « toute personne disposant du lien » : ne pas
+-- changer ce partage, sinon les vidéos ne se lisent plus). 16 vidéos trouvées
+-- sur les 17 annoncées (il manque « video (13) »).
+--   1 à 8   : sous-dossier « Module Image & Video »
+--   9 à 11  : sous-dossier « Module influ IA »   (video (7), (8), (9))
+--   12 à 16 : sous-dossier « Ia mastery »        (video (10), (11), (12), (14), (15))
+-- Les titres 1 à 7 viennent des noms de fichiers. Les autres fichiers
+-- s'appellent « video (N) » : titres provisoires, [À FOURNIR par Nathan],
+-- comme l'ordre exact des vidéos.
+drop table if exists _avi_videos;
+create temporary table _avi_videos (pos int primary key, titre text, drive text);
+insert into _avi_videos values
+  (1,  'Maîtriser la création d’image',              '1-k7tVYODXbybncJc38Ja-jTamFa2YWtO'),
+  (2,  'Créer des images avec Google Flow',          '1jorCCbRrccVNXk-bRBGkY6UYKG2_ZC1_'),
+  (3,  'Recréer des images inspirantes avec l’IA',   '1fwkPHzBABeR_-hyxInMk3oSoCivop8lO'),
+  (4,  'Maîtriser la vidéo IA',                      '1q6gyUbLW-gpGGQeoxnVBWkbP66JE-CJW'),
+  (5,  'Créer des vidéos avec Google Flow',          '1KGFEseGcTMsXcUWawODHizE9jR31AZKi'),
+  (6,  'Le motion control',                          '1qoZJpmUc9rY3jCMJav6KnY7rvUXnuqk5'),
+  (7,  'Créer des pubs vidéo avec l’IA',             '14Ob0y4tYAFnRH5vkf8UocpfaJXHlSS_8'),
+  (8,  'Image & vidéo IA · vidéo 8',                 '1HbcMHEgx0XkqI2G7cpYQqOLGcxujR8EZ'),
+  (9,  'Influenceuse IA · partie 1',                 '1mo4HdIAlP-oBAj3QlvYrjGEhIbG_3Kkp'),
+  (10, 'Influenceuse IA · partie 2',                 '1AjPDlCLvJHnIyS2zXqgLGmH-z7dn-6YJ'),
+  (11, 'Influenceuse IA · partie 3',                 '14D5MyUM_PlH7UNz8JhPf6Ppifm3PLE-v'),
+  (12, 'Masterclass influenceuse IA · partie 1',     '1bKqzXMib_CgbbTDbA8vaDAbBN6-TS2ry'),
+  (13, 'Masterclass influenceuse IA · partie 2',     '1KlDL7t5YtS44YOawPVC2UQh5ZyKIit_8'),
+  (14, 'Masterclass influenceuse IA · partie 3',     '1Br95VOD3r8pWIdaMfjPiNugtV3QoGYyS'),
+  (15, 'Masterclass influenceuse IA · partie 4',     '14_Q5rCldFrtyc3iBO_ZrXGYuMt_yCfIi'),
+  (16, 'Masterclass influenceuse IA · partie 5',     '1GBzGztnOIfqP27s6GFUWhxWBzQnc8T6c');
 
 insert into public.modules (position, title, is_intro, is_bonus)
-select pos, titre, false, false from _avi_modules
+select pos, titre, false, false from _avi_videos
 on conflict (position) do update
   set title = excluded.title, is_intro = false, is_bonus = false;
 
 insert into public.lessons (module_id, position, title, vimeo_url)
-select m.id, 1, v.titre, v.lien
-from _avi_modules v
+select m.id, 1, v.titre, 'https://drive.google.com/file/d/' || v.drive || '/preview'
+from _avi_videos v
 join public.modules m on m.position = v.pos
 on conflict (module_id, position) do update
   set title = excluded.title,
-      vimeo_url = case
-        when public.lessons.video_path is not null then public.lessons.vimeo_url
-        else coalesce(excluded.vimeo_url, public.lessons.vimeo_url)
-      end;
+      vimeo_url = case when public.lessons.video_path is null then excluded.vimeo_url else public.lessons.vimeo_url end;
 
--- Pas de module au-delà du cinquième pour l'instant : on retire
--- d'éventuelles attaches restantes d'un passage précédent.
 delete from public.plan_modules pm using public.modules m
- where pm.module_id = m.id and m.position > 5;
-drop table _avi_modules;
+ where pm.module_id = m.id and m.position > 20;
+drop table _avi_videos;
 
 -- ---------------------------------------------------------------------
 -- 4. Les 7 jours du parcours : titres et résumés, rien d'autre
