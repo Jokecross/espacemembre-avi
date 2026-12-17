@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import Icone from './Icone.jsx'
 import { JOURS_PROGRAMME, JOURS_WORKSHOP } from '../lib/marque'
-import { JOURS } from '../lib/atelier.js'
 
 /**
  * « Ta prochaine action » : la seule carte au contour en dégradé de la page, donc
@@ -114,14 +113,13 @@ function decider({ etat, intros, parcours, introFaite }) {
   // 2. Le workshop, tant que ses jours ne sont pas tous ouverts.
   if (etat && !etat.equipe && etat.jour < JOURS_WORKSHOP) {
     const neuf = etat.dispense || etat.jour === 0
-    const jour = JOURS.find((j) => j.jour === etat.jour)
     return {
       etiquette: neuf ? 'Commence ici' : 'Ta prochaine action',
       icone: 'studio',
-      titre: neuf ? `Ton lancement en ${JOURS_PROGRAMME} jours` : `Jour ${etat.jour} · ${jour?.titre || 'ton lancement'}`,
+      titre: neuf ? `Ton studio de création IA en ${JOURS_PROGRAMME} jours` : `Le Jour ${etat.jour} de ton workshop est ouvert`,
       texte: neuf
-        ? `Un jour après l'autre, tu construis ton outil de créateur : tes idées, tes prompts, tes tarifs, ton avatar, tes clients, puis ton calendrier de publication.`
-        : jour?.construit || `Le jour ${etat.jour} de ton lancement t'attend.`,
+        ? `Un jour après l'autre, tu construis ton studio : ton site, ton portfolio, ton CRM, ta prospection, tes devis et ton agent IA.`
+        : `Tes prompts du jour sont prêts, déjà remplis avec ta fiche studio.`,
       details: neuf ? null : [`Jour ${etat.jour} / ${JOURS_WORKSHOP}`],
       bouton: neuf ? 'Découvrir' : 'Continuer',
       lien: neuf ? '/workshop' : `/workshop/jour/${etat.jour}`,
@@ -147,8 +145,8 @@ function decider({ etat, intros, parcours, introFaite }) {
     etiquette: 'Bravo',
     icone: 'valide',
     titre: 'Tu as terminé ton programme',
-    texte: `Tes modules sont vus et tous les jours de ton lancement sont ouverts. Reviens-y quand tu veux.`,
-    bouton: 'Revoir mon lancement',
+    texte: `Tes modules sont vus et tous les jours de ton workshop sont ouverts. Reviens-y quand tu veux.`,
+    bouton: 'Revoir mon workshop',
     lien: '/workshop',
   }
 }

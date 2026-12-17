@@ -1,30 +1,31 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { JOURS, SECOURS } from '../lib/atelier.js'
-import { JOURS_WORKSHOP, OUTIL } from '../lib/marque'
+import { JOURS_WORKSHOP } from '../lib/marque'
 
 /**
- * Le back-office du parcours « Ton lancement en 7 jours » : les prompts du jour 0 et des sept
- * jours, ceux de « Si ça ne marche pas », et les réglages qui décident du
- * rythme.
+ * Le back-office du workshop : pour chaque jour (J0 à J7), la vidéo, les
+ * prompts et « Si ça ne marche pas » ; plus les réglages du rythme.
  *
  * Les prompts vivent ici et pas dans le code : en corriger un ne demande ni
- * déploiement ni développeur, et un prompt n'entre jamais dans le dépôt. Les
- * textes autour (étapes, à savoir, réussite) sont dans src/lib/atelier.js.
+ * déploiement ni développeur, et un prompt n'entre jamais dans le dépôt.
+ * Les {{variables}} sont remplacées par la fiche studio de chaque élève.
  */
 export default function WorkshopAdmin() {
   const [jours, setJours] = useState(null)
+  const [prompts, setPrompts] = useState([])
   const [reglages, setReglages] = useState(null)
   const [ouvert, setOuvert] = useState(null)
   const [erreur, setErreur] = useState('')
 
   async function charger() {
-    const [{ data: j, error }, { data: r }] = await Promise.all([
+    const [{ data: j, error }, { data: p }, { data: r }] = await Promise.all([
       supabase.from('workshop_jours').select('*').order('jour'),
+      supabase.from('workshop_prompts').select('*').order('jour').order('ordre'),
       supabase.from('workshop_reglages').select('*').eq('id', 1).maybeSingle(),
     ])
     setErreur(error ? error.message : '')
     setJours(j || [])
+    setPrompts(p || [])
     setReglages(r)
   }
 
@@ -34,51 +35,35 @@ export default function WorkshopAdmin() {
 
   if (!jours) return <p className="text-muted">Chargement…</p>
 
-  // Le jour 0, un prompt par jour de 1 à 7, et 6 consignes de secours.
-  const attendus = JOURS.flatMap((p) => p.blocs.filter((b) => b.type === 'prompt')).length + SECOURS.prompts.length
-  const presents =
-    (reglages?.prompt_j0 ? 1 : 0) +
-    jours.reduce((n, j) => n + (j.prompt ? 1 : 0) + (j.prompt_2 ? 1 : 0), 0) +
-    SECOURS.prompts.filter((p) => reglages?.prompts_sos?.[p.id]).length
-
   return (
     <>
       <div className="card mb-5 flex flex-wrap items-center gap-4 p-5">
-        <span className={`jour-num !h-12 !w-14 ${presents === attendus ? 'atteint' : ''}`}>
-          <b className="!text-[17px]">{presents}</b>
+        <span className={`jour-num !h-12 !w-14 ${prompts.length ? 'atteint' : ''}`}>
+          <b className="!text-[17px]">{prompts.length}</b>
         </span>
         <p className="min-w-0 flex-1 text-sm">
           <b className="block font-title text-[15px] font-bold text-navy">
-            {presents} / {attendus} prompts en base
+            {prompts.filter((p) => p.type === 'prompt').length} prompts et{' '}
+            {prompts.filter((p) => p.type === 'manuel').length} étapes à la main en base
           </b>
           <span className="text-muted">
-            [À FOURNIR par le client] Ils se collent un par un ici, ou d'un coup par un script SQL
-            gardé hors git. Un jour sans prompt n'en affiche pas à l'élève.
+            Le J0 est ouvert dès la création du compte, puis un jour de plus toutes les 24 h. Les variables
+            entre doubles accolades sont remplies par la fiche studio de l'élève.
           </span>
         </p>
       </div>
 
       {reglages && <Reglages reglages={reglages} onChange={charger} />}
 
-      <h2 className="mt-8 text-lg">Les {JOURS_WORKSHOP} jours</h2>
-      <p className="mt-1 text-sm">
-        Le jour 0 est ouvert à tous (son prompt est ci-dessus). Le jour 1 s'ouvre dès l'inscription,
-        puis un nouveau jour à chaque minuit, à l'heure de l'élève. Pour chaque jour : le ou les
-        prompts, et si besoin une vidéo et une consigne.
-      </p>
-
+      <h2 className="mt-8 text-lg">Les jours, de J0 à J{JOURS_WORKSHOP}</h2>
       {erreur && <p className="mt-3 text-sm font-semibold text-red-600">La base ne répond pas : {erreur}</p>}
-      {!erreur && !jours.length && (
-        <p className="mt-3 text-sm text-muted">
-          Aucun jour en base : passe d'abord <code>INSTALLATION.sql</code> du CRM de l'Académie AVI.
-        </p>
-      )}
 
       <div className="mt-4 space-y-3">
         {jours.map((j) => (
           <JourAdmin
             key={j.jour}
             jour={j}
+            prompts={prompts.filter((p) => p.jour === j.jour)}
             ouvert={ouvert === j.jour}
             onToggle={() => setOuvert(ouvert === j.jour ? null : j.jour)}
             onSave={charger}
@@ -110,9 +95,6 @@ function Reglages({ reglages, onChange }) {
       .update({
         modules_avant_j3: Number(form.modules_avant_j3),
         jour_deblocage: Number(form.jour_deblocage),
-        video_systeme_url: form.video_systeme_url?.trim() || null,
-        prompt_j0: form.prompt_j0 || null,
-        prompts_sos: form.prompts_sos || {},
         updated_at: new Date().toISOString(),
       })
       .eq('id', 1)
@@ -125,7 +107,7 @@ function Reglages({ reglages, onChange }) {
 
   return (
     <form onSubmit={enregistrer} className="card space-y-4 p-5">
-      <h2 className="text-lg">Le rythme et le jour 0</h2>
+      <h2 className="text-lg">Les modules vidéo et le workshop</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
@@ -145,80 +127,18 @@ function Reglages({ reglages, onChange }) {
         <label className="block text-sm">
           <span className="font-bold text-navy">Jour qui débloque tout le reste</span>
           <span className="mt-0.5 block text-xs text-muted">
-            À partir de ce jour du workshop, chacun retrouve tous les modules de sa formule.
+            À partir de ce jour du workshop (création du compte + N × 24 h), chacun retrouve tous les modules
+            de sa formule.
           </span>
           <input
             type="number"
-            min="1"
+            min="0"
             max={JOURS_WORKSHOP}
             className="field mt-2"
             value={form.jour_deblocage}
             onChange={(e) => setForm({ ...form, jour_deblocage: e.target.value })}
           />
         </label>
-      </div>
-
-      <div className="border-t border-line pt-4">
-        <label className="block text-sm">
-          <span className="font-bold text-navy">La vidéo à regarder avant le jour 1</span>
-          <span className="mt-0.5 block text-xs text-muted">
-            En haut du workshop. Lien Vimeo, YouTube, Loom ou Google Drive. Vide, l'encadré
-            n'apparaît pas.
-          </span>
-          <input
-            className="field mt-2"
-            value={form.video_systeme_url || ''}
-            onChange={(e) => setForm({ ...form, video_systeme_url: e.target.value })}
-            placeholder="https://vimeo.com/…"
-          />
-        </label>
-      </div>
-
-      <div className="border-t border-line pt-4">
-        <label className="block text-sm">
-          <span className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-bold text-navy">Le prompt du jour 0</span>
-            <span className="text-xs text-muted">{longueur(form.prompt_j0)}</span>
-          </span>
-          <span className="mt-0.5 block text-xs text-muted">
-            Celui que l'équipe colle avec l'élève pendant l'appel de lancement. Il apparaît sous le
-            lien d'accès (CRM et onglet Invitations) et en tête du jour 0 de chaque élève. Facultatif.
-          </span>
-          <textarea
-            className="field mt-2 font-mono text-xs"
-            rows={10}
-            value={form.prompt_j0 || ''}
-            onChange={(e) => setForm({ ...form, prompt_j0: e.target.value })}
-            placeholder={`Le prompt du jour 0, à coller dans ${OUTIL} pendant l'appel.`}
-          />
-        </label>
-      </div>
-
-      <div className="border-t border-line pt-4">
-        <span className="block text-sm font-bold text-navy">Les prompts « Si ça ne marche pas »</span>
-        <span className="mt-0.5 block text-xs text-muted">
-          Ouverts à tous les élèves, quel que soit leur jour.
-        </span>
-        <div className="mt-2 space-y-2">
-          {SECOURS.prompts.map((p) => (
-            <details key={p.id} className="rounded-xl border border-line p-3">
-              <summary className="flex cursor-pointer flex-wrap items-baseline justify-between gap-2 text-sm font-bold text-navy">
-                {p.titre}
-                <span className="text-xs font-normal text-muted">
-                  {form.prompts_sos?.[p.id] ? longueur(form.prompts_sos[p.id]) : 'vide'}
-                </span>
-              </summary>
-              <textarea
-                className="field mt-3 font-mono text-xs"
-                rows={8}
-                value={form.prompts_sos?.[p.id] || ''}
-                onChange={(e) =>
-                  setForm({ ...form, prompts_sos: { ...form.prompts_sos, [p.id]: e.target.value } })
-                }
-              />
-            </details>
-          ))}
-        </div>
       </div>
 
       <div className="flex items-center gap-4">
@@ -232,55 +152,73 @@ function Reglages({ reglages, onChange }) {
   )
 }
 
-function JourAdmin({ jour: j, ouvert, onToggle, onSave }) {
-  const [form, setForm] = useState(j)
+function JourAdmin({ jour: j, prompts, ouvert, onToggle, onSave }) {
+  const [video, setVideo] = useState(j.video_url || '')
+  const [liste, setListe] = useState(prompts)
+  const [sos, setSos] = useState(Array.isArray(j.depannage) ? j.depannage : [])
   const [busy, setBusy] = useState(false)
   const [erreur, setErreur] = useState('')
-
-  const page = JOURS.find((x) => x.jour === j.jour)
-  const prompts = page ? page.blocs.filter((b) => b.type === 'prompt') : []
+  const [ok, setOk] = useState(false)
 
   useEffect(() => {
-    setForm(j)
-  }, [j])
+    setVideo(j.video_url || '')
+    setListe(prompts)
+    setSos(Array.isArray(j.depannage) ? j.depannage : [])
+  }, [j, prompts])
+
+  const majPrompt = (id, cle, v) => setListe(liste.map((p) => (p.id === id ? { ...p, [cle]: v } : p)))
+  const majSos = (i, cle, v) => setSos(sos.map((d, k) => (k === i ? { ...d, [cle]: v } : d)))
 
   async function enregistrer() {
     setBusy(true)
     setErreur('')
-    const { error } = await supabase
-      .from('workshop_jours')
-      .update({
-        video_url: form.video_url?.trim() || null,
-        prompt: form.prompt || null,
-        prompt_2: form.prompt_2 || null,
-        consignes: form.consignes?.trim() || null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('jour', j.jour)
+    const depannage = sos.filter((d) => d.titre?.trim() && d.texte?.trim())
+    const maintenant = new Date().toISOString()
+    const resultats = await Promise.all([
+      supabase
+        .from('workshop_jours')
+        .update({ video_url: video.trim() || null, depannage: depannage.length ? depannage : null, updated_at: maintenant })
+        .eq('jour', j.jour),
+      ...liste.map((p) =>
+        supabase
+          .from('workshop_prompts')
+          .update({
+            titre: p.titre,
+            a_coller_dans: p.a_coller_dans?.trim() || null,
+            consigne: p.consigne?.trim() || null,
+            texte: p.texte,
+            updated_at: maintenant,
+          })
+          .eq('id', p.id),
+      ),
+      // Le prompt du J0 est aussi celui que l'équipe copie pendant l'appel
+      // (CRM et onglet Invitations) : une seule version, mise à jour ici.
+      ...(j.jour === 0 && liste[0]
+        ? [supabase.from('workshop_reglages').update({ prompt_j0: liste[0].texte, updated_at: maintenant }).eq('id', 1)]
+        : []),
+    ])
     setBusy(false)
-    if (error) return setErreur(`Enregistrement impossible : ${error.message}`)
+    const rate = resultats.find((r) => r.error)
+    if (rate) return setErreur(`Enregistrement impossible : ${rate.error.message}`)
+    setOk(true)
+    setTimeout(() => setOk(false), 2500)
     onSave()
   }
-
-  const nbPrompts = (j.prompt ? 1 : 0) + (j.prompt_2 ? 1 : 0)
-  const caracteres = (j.prompt?.length || 0) + (j.prompt_2?.length || 0)
-  const complet = nbPrompts === prompts.length && prompts.length > 0
 
   return (
     <div className="card p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <span className={`jour-num !h-11 !w-11 ${complet ? 'atteint' : ''}`}>
+        <span className={`jour-num !h-11 !w-11 ${prompts.length ? 'atteint' : ''}`}>
           <b className="!text-[17px]">{j.jour}</b>
         </span>
         <div className="min-w-0 flex-1">
           <b className="block font-title text-navy">
-            Jour {j.jour} · {page?.titre || j.titre}
+            Jour {j.jour} · {j.titre}
           </b>
           <span className="text-xs text-muted">
-            {nbPrompts
-              ? `${nbPrompts} / ${prompts.length} prompt${prompts.length > 1 ? 's' : ''} · ${caracteres.toLocaleString('fr-FR')} caractères`
-              : 'Pas de prompt'}
+            {j.duree || '—'} · {prompts.length} carte{prompts.length > 1 ? 's' : ''}
             {j.video_url ? ' · vidéo' : ''}
+            {Array.isArray(j.depannage) && j.depannage.length ? ` · ${j.depannage.length} dépannage(s)` : ''}
           </span>
         </div>
         <button onClick={onToggle} className="btn-ghost px-4 py-2 text-sm">
@@ -289,50 +227,73 @@ function JourAdmin({ jour: j, ouvert, onToggle, onSave }) {
       </div>
 
       {ouvert && (
-        <div className="mt-4 space-y-5">
-          {prompts.map((p, i) => {
-            const colonne = i === 0 ? 'prompt' : 'prompt_2'
-            return (
-              <label key={p.id} className="block text-sm">
-                <span className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-bold text-navy">{p.titre}</span>
-                  <span className="text-xs text-muted">{longueur(form[colonne])}</span>
-                </span>
-                <textarea
-                  className="field mt-2 font-mono text-xs"
-                  rows={10}
-                  value={form[colonne] || ''}
-                  onChange={(e) => setForm({ ...form, [colonne]: e.target.value })}
-                  placeholder={`Le prompt à coller dans ${OUTIL}`}
-                />
+        <div className="mt-4 space-y-6">
+          <label className="block text-sm">
+            <span className="font-bold text-navy">La vidéo du jour (facultatif)</span>
+            <span className="mt-0.5 block text-xs text-muted">
+              Lien Vimeo, YouTube, Loom ou Google Drive. « ressource:… » désigne une vidéo d'Outils et ressources.
+            </span>
+            <input className="field mt-2" value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://…" />
+          </label>
+
+          {liste.map((p) => (
+            <fieldset key={p.id} className="rounded-xl border border-line p-3.5">
+              <legend className="px-1.5 text-xs font-bold uppercase tracking-[.1em] text-muted">
+                {p.type === 'manuel' ? 'Étape à la main' : 'Prompt'} {j.jour}.{p.ordre}
+              </legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-sm">
+                  <span className="font-bold text-navy">Titre</span>
+                  <input className="field mt-1.5" value={p.titre || ''} onChange={(e) => majPrompt(p.id, 'titre', e.target.value)} />
+                </label>
+                <label className="block text-sm">
+                  <span className="font-bold text-navy">À coller dans</span>
+                  <input className="field mt-1.5" value={p.a_coller_dans || ''} onChange={(e) => majPrompt(p.id, 'a_coller_dans', e.target.value)} />
+                </label>
+              </div>
+              <label className="mt-3 block text-sm">
+                <span className="font-bold text-navy">Consigne</span>
+                <span className="mt-0.5 block text-xs text-muted">Si elle commence par « Ensuite », elle s'affiche après le prompt.</span>
+                <input className="field mt-1.5" value={p.consigne || ''} onChange={(e) => majPrompt(p.id, 'consigne', e.target.value)} />
               </label>
-            )
-          })}
+              <label className="mt-3 block text-sm">
+                <span className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-bold text-navy">{p.type === 'manuel' ? 'Le texte (une ligne par point)' : 'Le prompt'}</span>
+                  <span className="text-xs text-muted">{longueur(p.texte)}</span>
+                </span>
+                <textarea className="field mt-1.5 font-mono text-xs" rows={p.type === 'manuel' ? 6 : 12} value={p.texte || ''} onChange={(e) => majPrompt(p.id, 'texte', e.target.value)} />
+              </label>
+            </fieldset>
+          ))}
 
-          <label className="block text-sm">
-            <span className="font-bold text-navy">Avant demain</span>
-            <span className="mt-0.5 block text-xs text-muted">Facultatif. Affiché en bas de la page du jour.</span>
-            <textarea
-              className="field mt-2"
-              rows={2}
-              value={form.consignes || ''}
-              onChange={(e) => setForm({ ...form, consignes: e.target.value })}
-            />
-          </label>
+          <div>
+            <span className="block text-sm font-bold text-navy">« Si ça ne marche pas »</span>
+            <span className="mt-0.5 block text-xs text-muted">
+              Les prompts de dépannage du jour, avec un bouton Copier. Vide, l'élève lit « Rien ici pour l'instant ».
+            </span>
+            <div className="mt-2 space-y-2.5">
+              {sos.map((d, i) => (
+                <div key={i} className="rounded-xl border border-line p-3">
+                  <div className="flex gap-2">
+                    <input className="field" value={d.titre || ''} onChange={(e) => majSos(i, 'titre', e.target.value)} placeholder="Titre (ex. : La vidéo ne se lance pas)" />
+                    <button type="button" onClick={() => setSos(sos.filter((_, k) => k !== i))} className="btn-ghost flex-none px-3.5" aria-label="Retirer ce dépannage">×</button>
+                  </div>
+                  <input className="field mt-2" value={d.a_coller_dans || ''} onChange={(e) => majSos(i, 'a_coller_dans', e.target.value)} placeholder="À coller dans (ex. : Base44 (même discussion))" />
+                  <textarea className="field mt-2 font-mono text-xs" rows={5} value={d.texte || ''} onChange={(e) => majSos(i, 'texte', e.target.value)} placeholder="Le prompt de dépannage" />
+                </div>
+              ))}
+            </div>
+            <button type="button" onClick={() => setSos([...sos, { titre: '', a_coller_dans: '', texte: '' }])} className="mt-2.5 text-[13.5px] font-bold text-accent">
+              + Ajouter un dépannage
+            </button>
+          </div>
 
-          <label className="block text-sm">
-            <span className="font-bold text-navy">Facultatif : une vidéo pour ce jour</span>
-            <input
-              className="field mt-2"
-              value={form.video_url || ''}
-              onChange={(e) => setForm({ ...form, video_url: e.target.value })}
-              placeholder="Lien Vimeo, YouTube, Loom ou Google Drive, affiché au-dessus des étapes"
-            />
-          </label>
-
-          <button onClick={enregistrer} disabled={busy} className="btn">
-            {busy ? 'Enregistrement…' : 'Enregistrer ce jour'}
-          </button>
+          <div className="flex items-center gap-4">
+            <button onClick={enregistrer} disabled={busy} className="btn">
+              {busy ? 'Enregistrement…' : 'Enregistrer ce jour'}
+            </button>
+            {ok && <span className="text-sm font-bold text-success">Enregistré</span>}
+          </div>
           {erreur && <p className="text-sm font-semibold text-red-600">{erreur}</p>}
         </div>
       )}

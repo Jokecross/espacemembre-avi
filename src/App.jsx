@@ -9,7 +9,7 @@ import Invite from './pages/Invite.jsx'
 import Outils from './pages/Outils.jsx'
 import Workshop from './pages/Workshop.jsx'
 import WorkshopJour from './pages/WorkshopJour.jsx'
-import WorkshopSecours from './pages/WorkshopSecours.jsx'
+import FicheStudio from './pages/FicheStudio.jsx'
 import Coquille from './components/Coquille.jsx'
 import GuideBienvenue from './components/GuideBienvenue.jsx'
 import TourGuide from './components/TourGuide.jsx'
@@ -96,7 +96,7 @@ export default function App() {
             <Route path="/outils" element={<Outils />} />
             <Route path="/workshop" element={<Workshop />} />
             <Route path="/workshop/jour/:n" element={<WorkshopJour />} />
-            <Route path="/workshop/si-ca-ne-marche-pas" element={<WorkshopSecours />} />
+            <Route path="/workshop/fiche" element={<FicheStudio member={member} />} />
             <Route
               path="/admin"
               element={equipe ? <Admin role={member.role} /> : <Navigate to="/" replace />}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Icone from './Icone.jsx'
-import { JOURS_PROGRAMME, MARQUE, NOM_APP, OUTIL } from '../lib/marque'
+import { JOURS_PROGRAMME, MARQUE } from '../lib/marque'
 
 /**
  * Le guide de bienvenue : quelques cartes posées sur l'espace membre
@@ -78,7 +78,7 @@ function Bienvenue({ prenom, onSuivant }) {
 
       <p className="mt-4 text-[15px] leading-relaxed">
         Ton accès est ouvert. Ici, tu trouves les modules vidéo de ta formation et ton parcours de{' '}
-        {JOURS_PROGRAMME} jours pour construire {NOM_APP}, ton outil de créateur, avec l'IA.
+        {JOURS_PROGRAMME} jours pour construire ton studio de création IA.
       </p>
 
       <p className="mt-3 text-[15px] leading-relaxed">
@@ -100,17 +100,16 @@ function Workshop({ onSuivant, dernier }) {
   return (
     <>
       <h1 className="mt-6 text-[26px] leading-tight sm:text-[32px]">
-        Ton outil {NOM_APP}
+        Ton studio de création IA
         <br />
         en <span className="mot-cle">{JOURS_PROGRAMME} jours</span>.
       </h1>
 
       <p className="mt-4 text-[15px] leading-relaxed">
-        Chaque jour, tu copies un prompt et tu le colles dans {OUTIL} : ton outil de travail se
-        construit page après page. Le jour 0 se fait pendant ton appel de lancement. Ton jour 1
-        est ouvert dès maintenant, puis un nouveau jour s'ouvre chaque nuit à minuit : tes
-        idées de contenus, tes prompts et ton coach, tes tarifs, la fiche de ton avatar, tes
-        clients, ton calendrier de publication et ton tableau de bord.
+        Chaque jour, tu copies un ou plusieurs prompts déjà personnalisés et tu les colles dans le bon
+        outil. Le jour 0 se fait pendant ton appel de lancement. Ensuite, un nouveau jour s'ouvre
+        toutes les 24 heures : ton site, ton portfolio, ton offre, ton CRM, ta prospection, tes devis
+        et ton agent IA.
       </p>
 
       <p className="mt-3 text-[15px] leading-relaxed">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import { JOURS_PROGRAMME, NOM_APP, OUTIL } from '../lib/marque'
+import { JOURS_PROGRAMME } from '../lib/marque'
 
 /**
  * Le tour de l'espace membre, juste après le guide de bienvenue.
@@ -22,15 +22,15 @@ const ARRETS = [
   },
   {
     cle: 'workshop',
-    titre: `Ton outil ${NOM_APP} en ${JOURS_PROGRAMME} jours`,
+    titre: `Ton studio de création IA en ${JOURS_PROGRAMME} jours`,
     texte:
-      `Un jour s'ouvre chaque nuit, avec son prompt à coller dans ${OUTIL} : jour après jour, tu construis ton outil de travail. C'est la partie qu'il ne faut pas sauter.`,
+      "Un nouveau jour s'ouvre toutes les 24 heures, avec ses prompts déjà remplis à copier : jour après jour, tu construis ton studio. C'est la partie qu'il ne faut pas sauter.",
   },
   {
     cle: 'outils',
-    titre: 'Tes outils',
+    titre: 'Outils et ressources',
     texte:
-      "Les outils qu'on utilise au quotidien, avec leurs liens et les éventuels codes de réduction. Reviens-y dès que tu as besoin d'un accès.",
+      "La vidéo du Jour 6 et les fichiers à donner à ton agent IA au Jour 7. Reviens-y dès que tu en as besoin.",
   },
 ]
 

@@ -1,20 +1,17 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
-import Icone from '../components/Icone.jsx'
 import { JOURS_WORKSHOP } from '../lib/marque.js'
 
 /**
- * Où en sont réellement les élèves de leur workshop.
+ * Où en sont les élèves de leur workshop : la date de leur J0, le jour
+ * débloqué, les jours qu'ils ont terminés et si leur fiche studio est remplie.
  *
- * Le compteur de jours n'est qu'un calendrier : il avance tout seul, que
- * l'élève travaille ou non. Ce qui compte ici, c'est l'écart entre le jour
- * où il devrait être et la dernière capture qu'il a déposée. C'est cet
- * écart qui désigne qui rappeler.
+ * Le jour débloqué n'est qu'une horloge (création du compte + N × 24 h). Ce qui
+ * désigne qui rappeler, c'est l'écart avec les jours réellement terminés.
  */
 export default function SuiviWorkshop() {
   const [lignes, setLignes] = useState(null)
   const [filtre, setFiltre] = useState('retard')
-  const [apercu, setApercu] = useState(null)
 
   useEffect(() => {
     supabase
@@ -27,34 +24,17 @@ export default function SuiviWorkshop() {
   if (!lignes) return <p className="text-muted">Chargement…</p>
 
   const vus = lignes.filter((l) =>
-    filtre === 'retard' ? l.jours_de_retard >= 1 : filtre === 'rien' ? l.captures === 0 : true,
+    filtre === 'retard' ? l.jours_de_retard >= 2 : filtre === 'fiche' ? !l.fiche_remplie : true,
   )
-
-  /* Les captures sont dans un seau privé : on en demande une adresse
-     signée, valable une heure, au moment où on veut la regarder. */
-  async function ouvrir(membre) {
-    const { data } = await supabase
-      .from('workshop_captures')
-      .select('jour, file_path, created_at')
-      .eq('member_id', membre.id)
-      .order('jour')
-    const avec = await Promise.all(
-      (data || []).map(async (c) => {
-        const { data: lien } = await supabase.storage
-          .from('preuves')
-          .createSignedUrl(c.file_path, 3600)
-        return { ...c, url: lien?.signedUrl }
-      }),
-    )
-    setApercu({ membre, captures: avec })
-  }
+  const date = (iso) =>
+    iso ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
         {[
           ['retard', 'En retard'],
-          ['rien', "Rien déposé"],
+          ['fiche', 'Fiche non remplie'],
           ['tous', 'Tous'],
         ].map(([cle, nom]) => (
           <button
@@ -71,92 +51,67 @@ export default function SuiviWorkshop() {
       </div>
 
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+        <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-left text-[11.5px] uppercase tracking-[.1em] text-muted">
               <th className="py-2.5 pr-3 font-bold">Élève</th>
-              <th className="py-2.5 pr-3 font-bold">Jour</th>
-              <th className="py-2.5 pr-3 font-bold">Captures</th>
-              <th className="py-2.5 pr-3 font-bold">Dernière</th>
+              <th className="py-2.5 pr-3 font-bold">J0 le</th>
+              <th className="py-2.5 pr-3 font-bold">Jour débloqué</th>
+              <th className="py-2.5 pr-3 font-bold">Jours terminés</th>
+              <th className="py-2.5 pr-3 font-bold">Fiche studio</th>
               <th className="py-2.5 pr-3 font-bold">Retard</th>
-              <th />
             </tr>
           </thead>
           <tbody>
-            {vus.map((l) => (
-              <tr key={l.id} className="border-b border-line/70">
-                <td className="py-3 pr-3">
-                  <b className="block font-title text-navy">{l.prenom || '—'}</b>
-                  <span className="text-[12.5px] text-muted">{l.email}</span>
-                </td>
-                <td className="py-3 pr-3 font-title font-bold text-navy">{l.jour} / {JOURS_WORKSHOP}</td>
-                <td className="py-3 pr-3">{l.captures}</td>
-                <td className="py-3 pr-3 text-[12.5px] text-muted">
-                  {l.dernier_jour_depose === null ? '—' : `jour ${l.dernier_jour_depose}`}
-                </td>
-                <td className="py-3 pr-3">
-                  {l.jours_de_retard >= 2 ? (
-                    <span className="pill bg-red-50 text-red-600">{l.jours_de_retard} jours</span>
-                  ) : l.jours_de_retard === 1 ? (
-                    <span className="pill pill-muted">1 jour</span>
-                  ) : (
-                    <span className="pill pill-success">à jour</span>
-                  )}
-                </td>
-                <td className="py-3 text-right">
-                  {l.captures > 0 && (
-                    <button
-                      onClick={() => ouvrir(l)}
-                      className="text-[13px] font-bold text-accent hover:underline"
-                    >
-                      Voir
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
+            {vus.map((l) => {
+              const faits = l.jours_termines || []
+              return (
+                <tr key={l.id} className="border-b border-line/70">
+                  <td className="py-3 pr-3">
+                    <b className="block font-title text-navy">{l.prenom || '—'}</b>
+                    <span className="text-[12.5px] text-muted">{l.email}</span>
+                  </td>
+                  <td className="py-3 pr-3 text-[12.5px] text-muted">{date(l.j0_le)}</td>
+                  <td className="py-3 pr-3 font-title font-bold text-navy">J{l.jour} / {JOURS_WORKSHOP}</td>
+                  <td className="py-3 pr-3">
+                    <span className="flex gap-1">
+                      {Array.from({ length: JOURS_WORKSHOP + 1 }, (_, n) => (
+                        <span
+                          key={n}
+                          title={`Jour ${n}${faits.includes(n) ? ' terminé' : n <= l.jour ? ' ouvert' : ' verrouillé'}`}
+                          className={`grid h-6 w-6 place-items-center rounded-[6px] text-[10.5px] font-bold ${
+                            faits.includes(n)
+                              ? 'bg-grad text-on-accent'
+                              : n <= l.jour
+                                ? 'border border-accent/50 text-navy'
+                                : 'border border-line text-muted'
+                          }`}
+                        >
+                          {n}
+                        </span>
+                      ))}
+                    </span>
+                  </td>
+                  <td className="py-3 pr-3">
+                    {l.fiche_remplie ? <span className="pill pill-success">remplie</span> : <span className="pill pill-muted">à remplir</span>}
+                  </td>
+                  <td className="py-3 pr-3">
+                    {l.jours_de_retard >= 2 ? (
+                      <span className="pill bg-red-50 text-red-600">{l.jours_de_retard} jours</span>
+                    ) : l.jours_de_retard === 1 ? (
+                      <span className="pill pill-muted">1 jour</span>
+                    ) : (
+                      <span className="pill pill-success">à jour</span>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
 
-        {!vus.length && (
-          <p className="py-8 text-center text-sm text-muted">
-            Personne dans cette catégorie.
-          </p>
-        )}
+        {!vus.length && <p className="py-8 text-center text-sm text-muted">Personne dans cette catégorie.</p>}
       </div>
-
-      {apercu && (
-        <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-canvas/90 p-4"
-          onClick={() => setApercu(null)}
-        >
-          <div
-            className="card mx-auto max-w-2xl p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-3">
-              <b className="font-title text-lg text-navy">{apercu.membre.prenom}</b>
-              <button onClick={() => setApercu(null)} className="ml-auto text-sm font-semibold text-muted hover:text-navy">
-                Fermer
-              </button>
-            </div>
-            <div className="mt-4 grid gap-4">
-              {apercu.captures.map((c) => (
-                <figure key={c.jour}>
-                  <figcaption className="eyebrow mb-1.5">Jour {c.jour}</figcaption>
-                  {c.url && (
-                    <img
-                      src={c.url}
-                      alt={`Jour ${c.jour}`}
-                      className="w-full rounded-xl border border-line"
-                    />
-                  )}
-                </figure>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </>
   )
 }
