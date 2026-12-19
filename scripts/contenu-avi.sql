@@ -5,7 +5,8 @@
 --
 --  Ce que ce fichier pose :
 --    1. les formules (mêmes clés que la base du CRM) ;
---    2. les 16 vidéos de Nathan (dossier Drive du 16/12/2026), une par module ;
+--    2. les 17 vidéos de Nathan (dossier Drive relu le 19/12/2026), une par module,
+--       et le module bonus « sites » (5 vidéos) ;
 --    3. une leçon par module, SANS vidéo : les vidéos de Nathan ne sont
 --       pas encore fournies. [À FOURNIR : vidéos et titres définitifs]
 --       Elles se déposent ensuite dans le back-office (onglet Contenu),
@@ -42,40 +43,41 @@ on conflict (code) do update
 -- 2 et 3. Les modules et leur vidéo (lecteur Google Drive)
 -- ---------------------------------------------------------------------
 -- Dossier Drive « Formation » de Nathan (id 14h6DUvvEMxIBOt5I6PbgTDfA1CLHFkQS,
--- reçu le 16/12/2026, partagé « toute personne disposant du lien » : ne pas
--- changer ce partage, sinon les vidéos ne se lisent plus). 16 vidéos trouvées
--- sur les 17 annoncées (il manque « video (13) »).
---   1 à 8   : sous-dossier « Module Image & Video »
---   9 à 11  : sous-dossier « Module influ IA »   (video (7), (8), (9))
---   12 à 16 : sous-dossier « Ia mastery »        (video (10), (11), (12), (14), (15))
--- Les titres 1 à 7 viennent des noms de fichiers. Les autres fichiers
--- s'appellent « video (N) » : titres provisoires, [À FOURNIR par Nathan],
--- comme l'ordre exact des vidéos.
+-- partagé « toute personne disposant du lien » : ne pas changer ce partage,
+-- sinon les vidéos ne se lisent plus). Relu le 19/12/2026 : Nathan a renommé
+-- chaque fichier « N - titre ». 17 vidéos, numérotées 1 à 11 puis 13 à 18
+-- (il n'y a pas de numéro 12). Les titres sont les siens, sans le numéro ni
+-- l'émoji ; l'ordre est celui de ses numéros.
+--   1 à 8    : sous-dossier « Module Image & Video »
+--   9 à 11   : sous-dossier « Module influ IA »
+--   12 à 17  : sous-dossier « Ia mastery » (ses numéros 13 à 18)
 drop table if exists _avi_videos;
 create temporary table _avi_videos (pos int primary key, titre text, drive text);
 insert into _avi_videos values
-  (1,  'Maîtriser la création d’image',              '1-k7tVYODXbybncJc38Ja-jTamFa2YWtO'),
-  (2,  'Créer des images avec Google Flow',          '1jorCCbRrccVNXk-bRBGkY6UYKG2_ZC1_'),
-  (3,  'Recréer des images inspirantes avec l’IA',   '1fwkPHzBABeR_-hyxInMk3oSoCivop8lO'),
-  (4,  'Maîtriser la vidéo IA',                      '1q6gyUbLW-gpGGQeoxnVBWkbP66JE-CJW'),
-  (5,  'Créer des vidéos avec Google Flow',          '1KGFEseGcTMsXcUWawODHizE9jR31AZKi'),
-  (6,  'Le motion control',                          '1qoZJpmUc9rY3jCMJav6KnY7rvUXnuqk5'),
-  (7,  'Créer des pubs vidéo avec l’IA',             '14Ob0y4tYAFnRH5vkf8UocpfaJXHlSS_8'),
-  (8,  'Image & vidéo IA · vidéo 8',                 '1HbcMHEgx0XkqI2G7cpYQqOLGcxujR8EZ'),
-  (9,  'Influenceuse IA · partie 1',                 '1mo4HdIAlP-oBAj3QlvYrjGEhIbG_3Kkp'),
-  (10, 'Influenceuse IA · partie 2',                 '1AjPDlCLvJHnIyS2zXqgLGmH-z7dn-6YJ'),
-  (11, 'Influenceuse IA · partie 3',                 '14D5MyUM_PlH7UNz8JhPf6Ppifm3PLE-v'),
-  (12, 'Masterclass influenceuse IA · partie 1',     '1bKqzXMib_CgbbTDbA8vaDAbBN6-TS2ry'),
-  (13, 'Masterclass influenceuse IA · partie 2',     '1KlDL7t5YtS44YOawPVC2UQh5ZyKIit_8'),
-  (14, 'Masterclass influenceuse IA · partie 3',     '1Br95VOD3r8pWIdaMfjPiNugtV3QoGYyS'),
-  (15, 'Masterclass influenceuse IA · partie 4',     '14_Q5rCldFrtyc3iBO_ZrXGYuMt_yCfIi'),
-  (16, 'Masterclass influenceuse IA · partie 5',     '1GBzGztnOIfqP27s6GFUWhxWBzQnc8T6c');
+  (1,  'Maîtriser la génération d’images',             '1-k7tVYODXbybncJc38Ja-jTamFa2YWtO'),
+  (2,  'Nano Banana Pro sur Google Flow',              '1jorCCbRrccVNXk-bRBGkY6UYKG2_ZC1_'),
+  (3,  'Recréer une image de référence',               '1fwkPHzBABeR_-hyxInMk3oSoCivop8lO'),
+  (4,  'Vidéo IA : les fondations',                    '1q6gyUbLW-gpGGQeoxnVBWkbP66JE-CJW'),
+  (5,  'Tutoriel complet : Veo 3.1 et Flow',           '1KGFEseGcTMsXcUWawODHizE9jR31AZKi'),
+  (6,  'Créer des publicités avec l’IA',               '14Ob0y4tYAFnRH5vkf8UocpfaJXHlSS_8'),
+  (7,  'Logiciel Kling : vidéo et motion control',     '1qoZJpmUc9rY3jCMJav6KnY7rvUXnuqk5'),
+  (8,  'Maîtriser le motion control',                  '1HbcMHEgx0XkqI2G7cpYQqOLGcxujR8EZ'),
+  (9,  'Créer le visage de ton influenceur IA',        '1mo4HdIAlP-oBAj3QlvYrjGEhIbG_3Kkp'),
+  (10, 'Cheveux et outfits pour ton influenceur IA',   '1AjPDlCLvJHnIyS2zXqgLGmH-z7dn-6YJ'),
+  (11, 'Contenu lifestyle pour ton influenceur IA',    '14D5MyUM_PlH7UNz8JhPf6Ppifm3PLE-v'),
+  (12, 'Choisir ton influenceuse',                     '1bKqzXMib_CgbbTDbA8vaDAbBN6-TS2ry'),
+  (13, 'Analyser les comptes viraux',                  '1KlDL7t5YtS44YOawPVC2UQh5ZyKIit_8'),
+  (14, 'Créer des scripts viraux',                     '1Br95VOD3r8pWIdaMfjPiNugtV3QoGYyS'),
+  (15, 'Créer ta vidéo podcast',                       '14_Q5rCldFrtyc3iBO_ZrXGYuMt_yCfIi'),
+  (16, 'Poster sans se faire shadowban',               '1GBzGztnOIfqP27s6GFUWhxWBzQnc8T6c'),
+  (17, 'Publier comme un pro',                         '1osrGtZAJOq8KhqSFrRPbRteFe60v_trJ');
 
 insert into public.modules (position, title, is_intro, is_bonus)
 select pos, titre, false, false from _avi_videos
 on conflict (position) do update
   set title = excluded.title, is_intro = false, is_bonus = false;
 
+-- Le lien Drive suit le fichier : l'ordre de Nathan a changé (6, 7 et 8).
 insert into public.lessons (module_id, position, title, vimeo_url)
 select m.id, 1, v.titre, 'https://drive.google.com/file/d/' || v.drive || '/preview'
 from _avi_videos v
@@ -84,8 +86,37 @@ on conflict (module_id, position) do update
   set title = excluded.title,
       vimeo_url = case when public.lessons.video_path is null then excluded.vimeo_url else public.lessons.vimeo_url end;
 
+-- ---------------------------------------------------------------------
+-- 3 bis. Le module « sites » (sous-dossier « Site », ajouté le 18/12/2026)
+-- ---------------------------------------------------------------------
+-- Cinq vidéos nommées « 01 - Clip 2 » à « 05 - Clip 6 » : titres provisoires
+-- [À FOURNIR par Nathan]. Posé comme module BONUS : ouvert dès l'arrivée, dans
+-- toutes les formules, sans toucher à la répartition 1 à 6 / 1 à 12 / 1 à 20.
+-- [À VALIDER par Martin : cet emplacement]
+insert into public.modules (position, title, is_intro, is_bonus)
+values (101, 'Créer et vendre des sites IA', false, true)
+on conflict (position) do update set title = excluded.title, is_intro = false, is_bonus = true;
+
+insert into public.lessons (module_id, position, title, vimeo_url)
+select m.id, v.pos, v.titre, 'https://drive.google.com/file/d/' || v.drive || '/preview'
+from (values
+  (1, 'Sites IA · partie 1', '1er-jwZAIdC8h6Qu8iuiRXqFxHSO1IJtQ'),
+  (2, 'Sites IA · partie 2', '1zX1Uck9RT-sUfXVizAQayKQU-B0Qtj8a'),
+  (3, 'Sites IA · partie 3', '1Hy8GPoTvT0JYx7m_3r7T5U1daBSqLGd1'),
+  (4, 'Sites IA · partie 4', '1xUlJkqFNzO6aHiSF953fTouMjKieZ4UV'),
+  (5, 'Sites IA · partie 5', '1Aji_tOjIsb1qhAP-a1SUWM1op0F5wYaq')
+) v(pos, titre, drive)
+join public.modules m on m.position = 101
+on conflict (module_id, position) do update
+  set title = excluded.title,
+      vimeo_url = case when public.lessons.video_path is null then excluded.vimeo_url else public.lessons.vimeo_url end;
+
+insert into public.plan_modules (plan_code, module_id)
+select p.code, m.id from public.plans p, public.modules m where m.position = 101
+on conflict do nothing;
+
 delete from public.plan_modules pm using public.modules m
- where pm.module_id = m.id and m.position > 20;
+ where pm.module_id = m.id and m.position > 20 and not m.is_bonus;
 drop table _avi_videos;
 
 -- ---------------------------------------------------------------------
