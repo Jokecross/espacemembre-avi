@@ -42,6 +42,27 @@ export default function Workshop() {
 
       <BarreJours jours={jours} fiche={fiche} />
 
+      {/* ---------- Comment ça marche : trois gestes, dans l'ordre ---------- */}
+      <section data-comment className="mt-5 rounded-[16px] border border-line bg-surface p-4 sm:p-5">
+        <h2 className="text-[17px] sm:text-[19px]">Comment ça marche</h2>
+        <ol className="mt-3.5 grid gap-3 sm:grid-cols-3 sm:gap-4">
+          {GESTES.map((g, i) => (
+            <li key={g.titre} className="flex gap-3 sm:flex-col sm:gap-2.5">
+              <span className="num-video !h-[30px] !w-[34px] !text-[13px]">{i + 1}</span>
+              <span className="min-w-0">
+                <b className="block font-title text-[14.5px] font-bold text-navy">{g.titre}</b>
+                <span className="mt-0.5 block text-[13.5px] leading-relaxed text-muted">{g.texte}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 border-t border-line pt-3.5 text-[13.5px] leading-relaxed text-ink">
+          <b className="text-navy">Les outils du parcours : </b>
+          Base44 pour ton site, ChatGPT pour ton logo, Nano Banana Pro et Google Flow pour tes images et tes
+          vidéos. Chaque carte te dit dans lequel coller son prompt.
+        </p>
+      </section>
+
       {introAFaire && (
         <section className="carte-phare mt-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
@@ -80,6 +101,13 @@ export default function Workshop() {
     </>
   )
 }
+
+/** Ce que l'élève fait, dans l'ordre. */
+const GESTES = [
+  { titre: 'Remplis ta fiche studio', texte: 'Une seule fois, juste après le J0. Tes prompts se remplissent tout seuls avec tes infos.' },
+  { titre: 'Copie, puis colle', texte: 'Chaque jour, suis les étapes : tu copies un prompt et tu le colles dans l’outil écrit sur sa carte.' },
+  { titre: 'Vérifie et termine', texte: 'Coche chaque point de « À vérifier », puis clique sur « J’ai terminé ».' },
+]
 
 function LigneJour({ j, phare }) {
   const reste = tempsAvant(j.ouvre_le)

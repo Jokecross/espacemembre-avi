@@ -38,7 +38,7 @@ const estApres = (consigne) => /^ensuite\b/i.test((consigne || '').trim())
  * Le texte du prompt n'est jamais retouché : seules les {{variables}} sont
  * remplacées. Ce qui s'affiche est, au caractère près, ce que le bouton copie.
  */
-export default function CartePrompt({ prompt, numero, vals, ficheRequise, ficheComplete }) {
+export default function CartePrompt({ prompt, numero, rang, vals, ficheRequise, ficheComplete }) {
   const [copie, setCopie] = useState(false)
   const [echec, setEchec] = useState(false)
   const [entier, setEntier] = useState(false)
@@ -61,7 +61,10 @@ export default function CartePrompt({ prompt, numero, vals, ficheRequise, ficheC
 
   return (
     <section data-prompt={numero} className="mt-4 rounded-[16px] border border-line-strong bg-surface p-4 sm:p-5">
-      <Etiquette outil={prompt.a_coller_dans} />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Etiquette outil={prompt.a_coller_dans} />
+        {rang && <span data-rang className="text-[12px] font-semibold uppercase tracking-[.12em] text-muted">{rang}</span>}
+      </div>
       <h3 className="mt-3 text-[17px] font-bold leading-snug sm:text-[18px]">{prompt.titre}</h3>
       {avant && <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink">{avant}</p>}
 

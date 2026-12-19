@@ -59,6 +59,7 @@ export default function WorkshopJour() {
   const prompts = Array.isArray(j.prompts) ? j.prompts : []
   const depannage = Array.isArray(j.depannage) ? j.depannage : []
   const toutCoche = aVerifier.every((_, i) => cases.includes(i))
+  const nbPrompts = prompts.filter((x) => x.type !== 'manuel').length
 
   function sauver(nouvellesCases, nouveauTermine) {
     etat.current = { cases: nouvellesCases, termine: nouveauTermine }
@@ -189,6 +190,7 @@ export default function WorkshopJour() {
                     key={p.ordre}
                     prompt={p}
                     numero={`${num}.${p.ordre}`}
+                    rang={nbPrompts > 1 ? `Prompt ${prompts.filter((x) => x.type !== 'manuel' && x.ordre <= p.ordre).length} sur ${nbPrompts}` : null}
                     vals={vals}
                     ficheRequise={num > 0}
                     ficheComplete={!!fiche?.complete}
