@@ -116,13 +116,14 @@ function decider({ etat, intros, parcours, introFaite }) {
     return {
       etiquette: neuf ? 'Commence ici' : 'Ta prochaine action',
       icone: 'studio',
-      titre: neuf ? `Ton studio de création IA en ${JOURS_PROGRAMME} jours` : `Le Jour ${etat.jour} de ton workshop est ouvert`,
+      titre: neuf ? `Commence par ton Jour 0` : `Le Jour ${etat.jour} de ton workshop est ouvert`,
       texte: neuf
-        ? `Un jour après l'autre, tu construis ton studio : ton site, ton portfolio, ton CRM, ta prospection, tes devis et ton agent IA.`
-        : `Tes prompts du jour sont prêts, déjà remplis avec ta fiche studio.`,
+        ? `Ton site se crée pendant ton appel. Juste après, remplis ta fiche studio : elle prépare tes prompts des ${JOURS_PROGRAMME} jours, qui s'ouvrent un par un, toutes les 24 heures.`
+        : `Fais les jours dans l'ordre : tes prompts sont prêts, déjà remplis avec ta fiche studio.`,
       details: neuf ? null : [`Jour ${etat.jour} / ${JOURS_WORKSHOP}`],
-      bouton: neuf ? 'Découvrir' : 'Continuer',
-      lien: neuf ? '/workshop' : `/workshop/jour/${etat.jour}`,
+      bouton: neuf ? 'Ouvrir mon workshop' : 'Continuer mon workshop',
+      // Toujours la liste des jours : elle met en avant le premier jour à faire.
+      lien: '/workshop',
     }
   }
 

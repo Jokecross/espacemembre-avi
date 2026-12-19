@@ -63,7 +63,7 @@ export default function Invite() {
         <p className="eyebrow mt-9">{OFFRE}</p>
         <h1 className="mt-2.5 text-[28px] sm:text-[32px]">Crée ton <span className="mot-cle">accès</span></h1>
         <p className="mt-2 text-sm">
-          Choisis un mot de passe et tu entres dans le programme : ton jour 1 est ouvert tout
+          Choisis un mot de passe et tu entres dans le programme : ton jour 0 est ouvert tout
           de suite. Ce lien ne fonctionne qu'une fois.
         </p>
 

@@ -125,6 +125,49 @@ export default function Modules({ member }) {
       {/* ---------- Les outils ---------- */}
       <BandeOutils />
 
+      {/* ---------- Ouvert dès l'arrivée ---------- */}
+      {bonus.length > 0 && (
+        <section className="mt-10">
+          <p className="eyebrow">Ouvert dès maintenant</p>
+          <h2 className="mt-1.5 text-[20px]">À regarder en parallèle de ton workshop</h2>
+          <p className="mt-1 text-[13.5px] text-muted">
+            Ces vidéos sont ouvertes dès ton arrivée, sans attendre les jours suivants.
+          </p>
+
+          <div className="mt-4 flex flex-col gap-3">
+            {bonus.map((m) =>
+              m.unlocked ? (
+                <section key={m.id} id={`module-${m.id}`} className="card overflow-hidden">
+                  <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+                    <span className="grid h-9 w-9 flex-none place-items-center rounded-[10px] bg-grad text-on-accent">
+                      <Icone nom="lecture" taille={15} epaisseur={2.2} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <b className="block font-display text-[16px] font-bold text-navy">{m.title}</b>
+                      <span className="text-[12.5px] text-muted">
+                        {m.lesson_count} vidéo{m.lesson_count > 1 ? 's' : ''}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="pt-2.5">
+                    <ListeLecons moduleId={m.id} />
+                  </div>
+                </section>
+              ) : (
+                <div key={m.id} className="ligne-video verrou">
+                  <span className="grid h-[38px] w-[38px] flex-none place-items-center rounded-xl bg-panel text-muted">
+                    <Icone nom="cadenas" taille={17} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <b className="block font-title text-[15px] font-bold text-muted">
+                      {m.lesson_count} vidéo{m.lesson_count > 1 ? 's' : ''} bonus
+                    </b>
+                    <span className="text-[13px] text-muted">{raison}</span>
+                  </span>
+                </div>
+              ),
+            )}
+
       {/* ---------- Le programme ---------- */}
       <section className="mt-10">
         <div className="flex items-end justify-between gap-4">
@@ -161,49 +204,6 @@ export default function Modules({ member }) {
         </div>
       </section>
 
-      {/* ---------- Les bonus ---------- */}
-      {bonus.length > 0 && (
-        <section className="mt-10">
-          <p className="eyebrow">Bonus</p>
-          <h2 className="mt-1.5 text-[20px]">Vidéos bonus</h2>
-          <p className="mt-1 text-[13.5px] text-muted">
-            Du plus, à regarder en complément : l'essentiel reste ton lancement et les modules de
-            ton programme.
-          </p>
-
-          <div className="mt-4 flex flex-col gap-3">
-            {bonus.map((m) =>
-              m.unlocked ? (
-                <section key={m.id} id={`module-${m.id}`} className="card overflow-hidden">
-                  <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-                    <span className="grid h-9 w-9 flex-none place-items-center rounded-[10px] bg-grad text-on-accent">
-                      <Icone nom="lecture" taille={15} epaisseur={2.2} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <b className="block font-display text-[16px] font-bold text-navy">{m.title}</b>
-                      <span className="text-[12.5px] text-muted">
-                        {m.lesson_count} vidéo{m.lesson_count > 1 ? 's' : ''} en plus
-                      </span>
-                    </span>
-                  </div>
-                  <div className="pt-2.5">
-                    <ListeLecons moduleId={m.id} />
-                  </div>
-                </section>
-              ) : (
-                <div key={m.id} className="ligne-video verrou">
-                  <span className="grid h-[38px] w-[38px] flex-none place-items-center rounded-xl bg-panel text-muted">
-                    <Icone nom="cadenas" taille={17} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <b className="block font-title text-[15px] font-bold text-muted">
-                      {m.lesson_count} vidéo{m.lesson_count > 1 ? 's' : ''} bonus
-                    </b>
-                    <span className="text-[13px] text-muted">{raison}</span>
-                  </span>
-                </div>
-              ),
-            )}
           </div>
         </section>
       )}

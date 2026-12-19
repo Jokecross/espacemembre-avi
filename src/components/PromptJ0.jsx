@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Icone from './Icone.jsx'
-import { OUTIL } from '../lib/marque'
 
 /**
  * Le prompt du jour 0, sous le formulaire d'invitation.
@@ -61,9 +60,10 @@ export default function PromptJ0() {
         <div className="min-w-[240px] flex-1">
           <h2 className="text-lg">Le prompt du jour 0</h2>
           <p className="mt-1 text-sm">
-            À coller dans {OUTIL} avec l'élève{' '}
-            <b className="text-navy">pendant l'appel de lancement</b>, depuis son compte. Ne raccroche
-            pas avant d'avoir vu le résultat à l'écran.
+            À coller dans Base44, dans une <b className="text-navy">nouvelle application</b>, avec l'élève{' '}
+            <b className="text-navy">pendant l'appel de lancement</b>, depuis son compte à lui. Ne raccroche
+            pas avant d'avoir vu son site « Mon Studio IA » à l'écran, puis dis-lui de remplir sa fiche
+            studio dans son espace membre.
           </p>
         </div>
 

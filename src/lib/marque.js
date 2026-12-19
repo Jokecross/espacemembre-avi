@@ -14,7 +14,7 @@ export const OFFRE = 'Programme créations IA'
 export const JOURS_PROGRAMME = 7
 
 // Le parcours jour par jour : un jour 0 (l'appel de lancement), puis 7 jours.
-// Le jour 1 s'ouvre à l'inscription, puis un jour de plus à chaque minuit chez
+// Le jour 0 s'ouvre à l'inscription, puis un jour de plus toutes les 24 h pour
 // l'élève. C'est la base qui compte les jours (workshop_jour, plafond 7) : ce
 // nombre ne sert qu'à l'affichage des compteurs (« Jour 3 / 7 »).
 export const JOURS_WORKSHOP = 7

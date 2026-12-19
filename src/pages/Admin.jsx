@@ -136,7 +136,7 @@ function Invitations({ admin }) {
 
   function copy(token, quoi = 'lien') {
     const texte = quoi === 'message'
-      ? `Bienvenue à l'${MARQUE} ! Voici ton accès à l'espace membre : ${linkFor(token)}\n\nTu choisis ton mot de passe, et ton jour 1 est ouvert tout de suite.`
+      ? `Bienvenue à l'${MARQUE} ! Voici ton accès à l'espace membre : ${linkFor(token)}\n\nTu choisis ton mot de passe et tu entres dans ton espace. Ton jour 0 est ouvert tout de suite : remplis ta fiche studio, elle prépare tes prompts des jours suivants. Ensuite, un nouveau jour s'ouvre toutes les 24 heures.`
       : linkFor(token)
     navigator.clipboard.writeText(texte)
     setCopied(`${quoi}:${token}`)
@@ -148,7 +148,7 @@ function Invitations({ admin }) {
       <div className="card p-5">
         <h2 className="text-lg">Créer un lien d'invitation</h2>
         <p className="mt-1 text-sm">
-          Choisis ce que la personne a payé. Le lien s'ouvre une seule fois et expire au bout
+          Choisis la formule de la personne. Le lien s'ouvre une seule fois et expire au bout
           de 14 jours — envoie-le après l'appel.
         </p>
 
@@ -180,8 +180,9 @@ function Invitations({ admin }) {
         <div className="carte-phare mt-5">
           <h2 className="pr-12 text-[20px]">Le lien est copié</h2>
           <p className="mt-1.5 max-w-[60ch] text-sm">
-            Envoie-le à la personne juste après l'appel. Elle choisit son mot de passe et son
-            jour 1 s'ouvre tout de suite.
+            Envoie-le à la personne juste après l'appel. Elle choisit son mot de passe : son
+            jour 0 est ouvert tout de suite, puis un jour de plus toutes les 24 heures. Dis-lui de remplir
+            sa fiche studio dès qu'elle entre.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" onClick={() => copy(dernier, 'message')} className="btn">
